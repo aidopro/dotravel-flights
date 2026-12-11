@@ -458,7 +458,15 @@ async function live(q){
   const j=await res.json().catch(()=>({}));
   if(!res.ok)throw new Error(j.error||"서버 응답 "+res.status);
   const leg=l=>{if(!l)return null;const s=l.segments||[];const a=s[0]||{},b=s[s.length-1]||{};return{carrier:l.carrier||"",code:a.marketing_carrier_code||"",flights:s.map(x=>(x.marketing_carrier_code||"")+(x.flight_number||"")).join(", "),from:a.departure_airport,to:b.arrival_airport,dep:a.departure_time_local,arr:b.arrival_time_local,dur:l.duration_minutes||s.reduce((t,x)=>t+(x.duration_minutes||0),0),stops:Math.max(0,s.length-1),via:s.slice(0,-1).map(x=>x.arrival_airport)}};
-  return{demo:false,observed:j.observed_at,items:(j.itineraries||[]).map((it,i)=>({id:it.ignav_id||String(i),price:it.price?.amount??0,cur:it.price?.currency||"KRW",out:leg(it.outbound),in:leg(it.inbound),bags:it.bags||null,mixed:!!it.has_mixed_carriers})).filter(x=>x.out)};
+  const items=(j.itineraries||[]).map((it,i)=>({id:it.ignav_id||String(i),price:it.price?.amount??0,cur:it.price?.currency||"KRW",out:leg(it.outbound),in:leg(it.inbound),bags:it.bags||null,mixed:!!it.has_mixed_carriers})).filter(x=>x.out);
+  /* 편도 2장 조합: 왕복 운임이 없는 저비용항공사(진에어·티웨이 등)를 왕복 검색에도 보여 줌 */
+  const ow=l=>(l||[]).map(it=>({id:it.ignav_id,price:it.price?.amount??0,cur:it.price?.currency||"KRW",leg:leg(it.outbound)})).filter(x=>x.id&&x.leg);
+  const O=ow(j.one_way?.outbound),I=ow(j.one_way?.inbound);
+  const best=f=>I.filter(f).reduce((a,b)=>!a||b.price<a.price?b:a,null);
+  // ponytail: per outbound only the cheapest same-airline return + cheapest return with no more stops; full cross product (~10k cards) if users ask for more
+  for(const o of O)for(const i of new Set([best(x=>x.leg.code===o.leg.code),best(x=>x.leg.stops<=o.leg.stops)]))
+    if(i&&i.cur===o.cur)items.push({id:"c:"+o.id+"|"+i.id,price:o.price+i.price,cur:o.cur,out:o.leg,in:i.leg,bags:null,mixed:o.leg.code!==i.leg.code,combo:[o.id,i.id]});
+  return{demo:false,observed:j.observed_at,items};
 }
 
 /* 예시 데이터: 서버 미연결 시에만 사용. 실제 운임이 아님 */
@@ -508,9 +516,9 @@ $("#moreBtn").addEventListener("click",()=>{VIEW.n+=12;render()});
 function legHtml(l,label){const a=AIR[l.code]||[l.carrier||l.code,"#0f4170"];const days=Math.round((new Date(l.arr.slice(0,10))-new Date(l.dep.slice(0,10)))/864e5);
   return '<div class="leg"><div class="al"><i style="background:'+a[1]+'">'+esc(l.code)+"</i><div>"+esc(a[0])+"<small>"+esc(label)+" · "+esc(l.flights)+"</small></div></div>"+
   '<div class="tl"><div><b>'+esc(l.dep.slice(11,16))+"</b><small>"+esc(l.from)+" "+esc(l.dep.slice(5,10).replace("-","/"))+'</small></div><div class="mid">'+esc(hm(l.dur))+'<div class="bar">'+l.via.map((v,i)=>'<i style="left:'+((i+1)*100/(l.via.length+1))+'%"></i>').join("")+"</div>"+(l.stops?esc(l.via.join(", "))+" 경유 "+l.stops+"회":'<span class="dir">직항</span>')+'</div><div class="r"><b>'+esc(l.arr.slice(11,16))+(days>0?'<span class="plus">+'+days+"</span>":"")+"</b><small>"+esc(l.to)+"</small></div></div></div>"}
-function card(x,minP,minD){const tags=[];if(x.price===minP)tags.push("최저가");if(total(x)===minD)tags.push("최단 시간");
+function card(x,minP,minD){const tags=[];if(x.price===minP)tags.push("최저가");if(total(x)===minD)tags.push("최단 시간");if(x.combo)tags.push("편도 2장");
   const bag=x.bags?(x.bags.checked?"위탁 수하물 포함":"기내 수하물만"):"";
-  return '<article class="fc"><div>'+legHtml(x.out,"가는 편")+(x.in?legHtml(x.in,"오는 편"):"")+'</div><div class="pr"><div class="amt">'+tags.map(t=>'<span class="badge">'+t+"</span> ").join("")+"<b>"+esc(won(x.price,x.cur))+"</b><small>"+(LAST&&LAST.ret?"왕복 ":"편도 ")+"총액 · "+esc(paxText(LAST))+(bag?" · "+bag:"")+'</small></div><button type="button" class="btn pri sm" data-book="'+esc(x.id)+'">예약처 보기</button><button type="button" class="btn sm" data-ask="'+esc(x.id)+'">발권 맡기기</button></div></article>'}
+  return '<article class="fc"><div>'+legHtml(x.out,"가는 편")+(x.in?legHtml(x.in,"오는 편"):"")+'</div><div class="pr"><div class="amt">'+tags.map(t=>'<span class="badge">'+t+"</span> ").join("")+"<b>"+esc(won(x.price,x.cur))+"</b><small>"+(x.combo?"편도 2장 합계 · ":LAST&&LAST.ret?"왕복 총액 · ":"편도 총액 · ")+esc(paxText(LAST))+(bag?" · "+bag:"")+'</small></div><button type="button" class="btn pri sm" data-book="'+esc(x.id)+'">예약처 보기</button><button type="button" class="btn sm" data-ask="'+esc(x.id)+'">발권 맡기기</button></div></article>'}
 
 /* booking sheet */
 function openSheet(title,html){$("#shT").textContent=title;$("#shBody").innerHTML=html;$("#sheet").hidden=false;$("#shClose").focus()}
@@ -524,9 +532,8 @@ $("#list").addEventListener("click",async e=>{
   if(b.dataset.ask){$("#cMemo").value=summary(x)+"\n"+paxText(LAST)+"\n검색 금액 "+won(x.price,x.cur);$("#consult").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("#cName").focus(),400);return}
   if(!CONFIG.apiBase){openSheet("예약처",'<p class="note">예시 데이터라 예약처 링크가 없습니다. 실시간 운임 서버를 연결하면 이 자리에 항공사·여행사 예약 링크와 각 예약처의 금액이 나옵니다.</p><div class="prov"><div><b>'+esc(CONFIG.agency)+'</b><small>여행사 발권 상담</small></div><button class="btn sm" type="button" data-go-ask="'+esc(x.id)+'">상담 신청</button></div>');return}
   openSheet("예약처 확인 중",'<div class="skel" style="height:60px"></div><div class="skel" style="height:60px;margin-top:8px"></div>');
-  try{const r=await fetch(CONFIG.apiBase.replace(/\/$/,"")+"/api/booking",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ignav_id:x.id})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"예약처를 찾지 못했습니다.");
-    const opts=j.booking_options||[];
-    const html=opts.map(o=>'<p class="note" style="margin:14px 0 0"><b>'+esc((o.legs||[]).map(l=>l==="outbound"?"가는 편":l==="inbound"?"오는 편":l).join(" + ")||"여정")+"</b></p>"+(o.links||[]).map(l=>{const u=String(l.url||"");const href=/^https?:\/\//.test(u)?u:"https://"+u;return '<div class="prov"><div><b>'+esc(l.provider_name)+"</b><small>"+esc(l.provider_type==="airline"?"항공사 직판":"여행사")+(l.fare_name?" · "+esc(l.fare_name):"")+(l.specificity==="search_results"?" · 예약처에서 편 다시 선택":"")+'</small></div><a class="btn pri sm" href="'+esc(href)+'" target="_blank" rel="noopener nofollow">'+esc(l.price&&l.price.amount?won(l.price.amount,l.price.currency):"열기")+" ↗</a></div>"}).join("")).join("");
+  try{const js=await Promise.all((x.combo||[x.id]).map(async id=>{const r=await fetch(CONFIG.apiBase.replace(/\/$/,"")+"/api/booking",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ignav_id:id})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"예약처를 찾지 못했습니다.");return j}));
+    const html=js.map((j,k)=>(j.booking_options||[]).map(o=>'<p class="note" style="margin:14px 0 0"><b>'+esc(x.combo?(k?"오는 편 (편도)":"가는 편 (편도)"):(o.legs||[]).map(l=>l==="outbound"?"가는 편":l==="inbound"?"오는 편":l).join(" + ")||"여정")+"</b></p>"+(o.links||[]).map(l=>{const u=String(l.url||"");const href=/^https?:\/\//.test(u)?u:"https://"+u;return '<div class="prov"><div><b>'+esc(l.provider_name)+"</b><small>"+esc(l.provider_type==="airline"?"항공사 직판":"여행사")+(l.fare_name?" · "+esc(l.fare_name):"")+(l.specificity==="search_results"?" · 예약처에서 편 다시 선택":"")+'</small></div><a class="btn pri sm" href="'+esc(href)+'" target="_blank" rel="noopener nofollow">'+esc(l.price&&l.price.amount?won(l.price.amount,l.price.currency):"열기")+" ↗</a></div>"}).join("")).join("")).join("");
     openSheet("예약처",(html||'<p class="note">이 편은 지금 연결 가능한 예약처가 없습니다.</p>')+'<p class="note" style="margin-top:14px">왕복이 두 구간으로 나뉘어 있으면 구간마다 따로 예약해야 합니다. 결제 전 예약처 화면의 금액이 최종입니다.</p>');
   }catch(z){openSheet("예약처",'<p class="note">'+esc(z.message)+'</p><div class="prov"><div><b>'+esc(CONFIG.agency)+'</b><small>여행사가 대신 확인해 드립니다</small></div><button class="btn sm" type="button" data-go-ask="'+esc(x.id)+'">상담 신청</button></div>')}
 });

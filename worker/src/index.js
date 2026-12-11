@@ -117,10 +117,26 @@ export default {
       };
       if (b.max_stops === 0) body.max_stops = 0;
       if (b.return_date) body.return_date = b.return_date;
-      const path = body.return_date ? "/fares/round-trip" : "/fares/one-way";
-      const r = await ignav(env, ctx, path, body, 1800);
-      if (r.status !== 200) return json({ error: "운임 조회에 실패했습니다. (" + r.status + ")" }, r.status === 429 ? 429 : 502, c.headers);
-      return json(r.data, 200, { ...c.headers, "X-Cache": r.cached ? "HIT" : "MISS" });
+      if (!body.return_date) {
+        const r = await ignav(env, ctx, "/fares/one-way", body, 1800);
+        if (r.status !== 200) return json({ error: "운임 조회에 실패했습니다. (" + r.status + ")" }, r.status === 429 ? 429 : 502, c.headers);
+        return json(r.data, 200, { ...c.headers, "X-Cache": r.cached ? "HIT" : "MISS" });
+      }
+      // Round trip: Ignav's round-trip endpoint only returns carriers that sell a
+      // round-trip fare, so most LCCs (LJ, TW, ZE, RS...) are missing. Also fetch
+      // both one-way legs so the site can offer "two one-way tickets" combos.
+      const { return_date, ...ow } = body;
+      const back = { ...ow, origin: body.destination, destination: body.origin, departure_date: return_date };
+      const [rt, out, inb] = await Promise.all([
+        ignav(env, ctx, "/fares/round-trip", body, 1800),
+        ignav(env, ctx, "/fares/one-way", ow, 1800),
+        ignav(env, ctx, "/fares/one-way", back, 1800),
+      ]);
+      const legsOk = out.status === 200 && inb.status === 200;
+      if (rt.status !== 200 && !legsOk) return json({ error: "운임 조회에 실패했습니다. (" + rt.status + ")" }, rt.status === 429 ? 429 : 502, c.headers);
+      const data = rt.status === 200 ? rt.data : { itineraries: [], observed_at: out.data.observed_at };
+      if (legsOk) data.one_way = { outbound: out.data.itineraries || [], inbound: inb.data.itineraries || [] };
+      return json(data, 200, { ...c.headers, "X-Cache": rt.cached && out.cached && inb.cached ? "HIT" : "MISS" });
     }
 
     if (url.pathname === "/api/booking") {
