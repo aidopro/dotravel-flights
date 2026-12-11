@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dotravel 항공권 검색</title>
+<meta name="claude:search" content="한국 출발 항공권을 실시간 운임으로 검색하는 여행사 사이트. 출발지·도착지·날짜·인원을 넣으면 항공편 목록이 가격순으로 나오고, 직항·항공사·출발 시간으로 거르고, 예약처로 이동하거나 여행사 상담을 신청한다. 짙은 바다색 첫 화면에 비행 경로 그림이 있는 항공권 비교 사이트.">
+<meta name="description" content="인천·김포·부산·여수 출발 항공권을 실시간 운임으로 비교하세요. 직항·항공사·시간대로 거르고, 예약처로 바로 가거나 10년 이상 항공 발권 전문 Dotravel에 맡길 수 있습니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light dark;--sea:#0a2d4d;--sea2:#0f4170;--sand:light-dark(#f6f1e7,#10161d);--card:light-dark(#ffffff,#18212b);--ink:light-dark(#13202c,#e9eef3);--mute:light-dark(#5b6876,#9fb0c0);--line:light-dark(#e3dccd,#2a3744);--acc:#ff6a3d;--acc2:#ffd2c2;--ok:light-dark(#0f7a4f,#5fd39b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--sand);color:var(--ink);font:16px/1.6 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:8px}
+.w{max-width:1200px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 20px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.sm{min-height:40px;padding:0 14px;font-size:14px}
+@media (hover:hover) and (pointer:fine){.btn{transition:transform .15s ease-out,box-shadow .15s}.btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px #0002}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.top{position:sticky;top:0;z-index:40;background:var(--sea);color:#fff;border-bottom:1px solid #ffffff1a}
+header.top .w{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;text-decoration:none;white-space:nowrap}
+.logo svg{flex:none}
+.logo small{font-weight:500;opacity:.7;font-size:13px}
+header nav{display:flex;gap:4px}
+header nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;text-decoration:none;font-size:15px;opacity:.85}
+header nav a.c{background:#ffffff14;opacity:1;font-weight:700}
+@media (max-width:640px){header nav a:not(.c){display:none}.logo small{display:none}}
+</style>
+<header class="top">
+  <div class="w">
+    <a class="logo" href="#top" aria-label="Dotravel 첫 화면">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#ff6a3d"/><path d="M7 17.5 23 11l-3 7-4.2-1.4-2.8 4-1-4.6z" fill="#fff"/></svg>
+      <span id="brandName">Dotravel</span><small id="brandSince">항공 발권 10년+</small>
+    </a>
+    <nav aria-label="주요 메뉴">
+      <a href="#routes">인기 노선</a>
+      <a href="#how">운임 안내</a>
+      <a href="#faq">자주 묻는 질문</a>
+      <a class="c" href="#consult" data-open-consult>발권 상담</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<style>
+.hero{background:linear-gradient(180deg,var(--sea) 0%,var(--sea2) 62%,#1d5d8f 100%);color:#fff;position:relative;overflow:hidden;padding:clamp(28px,6vw,64px) 0 150px}
+.hero .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:center}
+@media (max-width:860px){.hero .w{grid-template-columns:1fr}.hero{padding-bottom:130px}}
+.hero h1{font-size:clamp(32px,5.6vw,56px);line-height:1.08;letter-spacing:-.025em;margin:0 0 16px;font-weight:850}
+.hero p{margin:0;max-width:520px;font-size:clamp(16px,1.9vw,18px);color:#d6e4f1}
+.hero .live{display:inline-flex;align-items:center;gap:8px;margin-bottom:16px;font-size:14px;color:#d6e4f1}
+.hero .live.demo i{background:#ffd2c2;animation:none}
+.hero .live i{width:8px;height:8px;border-radius:50%;background:#5fd39b;box-shadow:0 0 0 0 #5fd39b88;animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px #5fd39b00}}
+.scene{width:100%;height:auto;display:block}
+.scene .arc{stroke-dasharray:6 8;animation:dash 30s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-400}}
+.scene .plane{offset-path:path("M70 190 Q 300 -10 530 150");offset-rotate:auto;animation:fly 9s ease-in-out infinite}
+@keyframes fly{0%{offset-distance:0%;opacity:0}10%{opacity:1}90%{opacity:1}100%{offset-distance:100%;opacity:0}}
+@media (prefers-reduced-motion:reduce){.scene .plane{offset-distance:55%}}
+</style>
+<section class="hero" aria-labelledby="h1">
+  <div class="w">
+    <div>
+      <div class="live" id="modeLine"><i></i><span>실시간 운임 조회</span></div>
+      <h1 id="h1">한국 출발 항공권,<br>지금 운임으로 비교</h1>
+      <p>인천·김포·부산·여수 출발 항공편을 항공사 직판과 여행사 운임까지 한 번에 찾습니다. 마음에 드는 편은 예약처로 바로 가거나, 10년 넘게 항공 발권만 해 온 Dotravel에 맡기세요.</p>
+    </div>
+    <svg class="scene" viewBox="0 0 600 300" role="img" aria-labelledby="sceneT">
+      <title id="sceneT">선택한 출발지에서 도착지까지 이어지는 비행 경로 그림</title>
+      <defs>
+        <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a74ad"/><stop offset="1" stop-color="#0d3b63"/></linearGradient>
+        <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd2c2"/><stop offset=".6" stop-color="#ff8a5e"/><stop offset="1" stop-color="#ff6a3d" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle cx="455" cy="205" r="78" fill="url(#sun)" opacity=".9"/>
+      <rect x="0" y="212" width="600" height="88" fill="url(#sea)"/>
+      <g stroke="#ffffff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round">
+        <path d="M380 232h150M405 248h95M430 262h50M60 240h90M30 258h60"/>
+      </g>
+      <path d="M0 212 C 40 196 80 198 120 206 S 190 214 230 212 L 230 212 Z" fill="#0b2f52"/>
+      <path d="M470 212 C 510 190 560 186 600 196 L 600 212 Z" fill="#0b2f52"/>
+      <path class="arc" d="M70 190 Q 300 -10 530 150" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+      <g class="plane"><path d="M-12 0 L12 0 M2 -9 L6 0 L2 9 M-10 -4 L-8 0 L-10 4" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+      <circle cx="70" cy="190" r="7" fill="#ff6a3d" stroke="#fff" stroke-width="3"/>
+      <circle cx="530" cy="150" r="7" fill="#ff6a3d" stroke="#fff" stroke-width="3"/>
+      <text id="scFrom" x="70" y="174" fill="#fff" font-size="26" font-weight="800" text-anchor="middle">ICN</text>
+      <text id="scFromN" x="70" y="150" fill="#d6e4f1" font-size="14" text-anchor="middle">인천</text>
+      <text id="scTo" x="530" y="134" fill="#fff" font-size="26" font-weight="800" text-anchor="middle">KIX</text>
+      <text id="scToN" x="530" y="110" fill="#d6e4f1" font-size="14" text-anchor="middle">오사카</text>
+    </svg>
+  </div>
+</section>
+
+<style>
+.searchwrap{margin-top:-120px;position:relative;z-index:5}
+form.search{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 18px 50px #0a2d4d33}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.tab{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-weight:600}
+.tab[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+.tabs label.chk{margin-left:auto;display:inline-flex;align-items:center;gap:8px;min-height:40px;cursor:pointer;font-weight:600}
+.tabs input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,.9fr) auto;gap:10px;align-items:end}
+@media (max-width:1060px){.grid{grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);}.grid .f-date,.grid .f-ret,.grid .f-pax{grid-column:span 1}.grid .go{grid-column:1/-1}}
+@media (max-width:1060px){.grid .f-date{grid-column:1}.grid .f-ret{grid-column:2/4}.grid .f-pax{grid-column:1/-1}}
+@media (max-width:520px){.grid .f-date,.grid .f-ret{grid-column:1/-1}}
+.fld label{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:0 0 6px 2px}
+.fld input,.fld select,.paxbtn{width:100%;min-height:52px;border:1px solid var(--line);border-radius:12px;background:var(--sand);padding:0 14px;font-size:16px;font-weight:600}
+.fld input:disabled{opacity:.45}
+.swap{width:48px;height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:grid;place-items:center}
+.paxbtn{text-align:left;cursor:pointer}
+.go .btn{width:100%;min-height:52px;font-size:17px}
+.pax{position:relative}
+.paxpop{position:absolute;right:0;top:calc(100% + 8px);z-index:20;width:min(320px,86vw);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 16px 40px #0003}
+.paxpop[hidden]{display:none}
+.prow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.prow:last-of-type{border-bottom:0}
+.prow small{display:block;color:var(--mute);font-size:13px}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--sand);font-size:20px;cursor:pointer}
+.step output{min-width:20px;text-align:center;font-weight:800}
+.paxpop select{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--sand);padding:0 10px;margin-top:8px}
+.err{color:#d93a12;font-size:14px;margin:10px 2px 0;font-weight:600}
+.recent{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center;font-size:14px;color:var(--mute)}
+.recent button{min-height:36px;padding:0 12px;border-radius:999px;border:1px dashed var(--line);background:transparent;cursor:pointer;font-size:14px}
+</style>
+<div class="w searchwrap">
+  <form class="search" id="search" novalidate aria-label="항공권 검색">
+    <div class="tabs" role="group" aria-label="여정 종류">
+      <button type="button" class="tab" data-trip="rt" aria-pressed="true">왕복</button>
+      <button type="button" class="tab" data-trip="ow" aria-pressed="false">편도</button>
+      <label class="chk"><input type="checkbox" id="direct"> 직항만</label>
+    </div>
+    <div class="grid">
+      <div class="fld"><label for="from">출발</label><input id="from" list="aplist" autocomplete="off" value="ICN 인천" required></div>
+      <button type="button" class="swap" id="swap" aria-label="출발지와 도착지 바꾸기"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7h12l-3-3M16 13H4l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="fld"><label for="to">도착</label><input id="to" list="aplist" autocomplete="off" value="KIX 간사이 (오사카)" required></div>
+      <div class="fld f-date"><label for="dep">가는 날</label><input id="dep" type="date" required></div>
+      <div class="fld f-ret"><label for="ret">오는 날</label><input id="ret" type="date"></div>
+      <div class="fld f-pax pax"><label for="paxbtn">인원·좌석</label>
+        <button type="button" class="paxbtn" id="paxbtn" aria-expanded="false" aria-controls="paxpop">성인 1 · 일반석</button>
+        <div class="paxpop" id="paxpop" hidden>
+          <div class="prow"><div>성인<small>만 12세 이상</small></div><div class="step"><button type="button" data-p="adults" data-d="-1" aria-label="성인 줄이기">−</button><output id="o-adults">1</output><button type="button" data-p="adults" data-d="1" aria-label="성인 늘리기">+</button></div></div>
+          <div class="prow"><div>소아<small>만 2~11세</small></div><div class="step"><button type="button" data-p="children" data-d="-1" aria-label="소아 줄이기">−</button><output id="o-children">0</output><button type="button" data-p="children" data-d="1" aria-label="소아 늘리기">+</button></div></div>
+          <div class="prow"><div>유아<small>만 2세 미만, 좌석 없음</small></div><div class="step"><button type="button" data-p="infants" data-d="-1" aria-label="유아 줄이기">−</button><output id="o-infants">0</output><button type="button" data-p="infants" data-d="1" aria-label="유아 늘리기">+</button></div></div>
+          <label for="cabin" class="sr">좌석 등급</label>
+          <select id="cabin"><option value="economy">일반석</option><option value="premium_economy">프리미엄 일반석</option><option value="business">비즈니스석</option><option value="first">일등석</option></select>
+          <button type="button" class="btn sm" style="width:100%;margin-top:10px" id="paxdone">확인</button>
+        </div>
+      </div>
+      <div class="go"><button class="btn pri" type="submit" id="goBtn">항공권 검색</button></div>
+    </div>
+    <p class="err" id="err" role="alert" hidden></p>
+    <div class="recent" id="recent" hidden></div>
+  </form>
+  <datalist id="aplist"></datalist>
+</div>
+
+<style>
+#results{padding:28px 0 8px}
+.rhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px}
+.rhead h2{font-size:clamp(22px,3vw,28px);margin:0;letter-spacing:-.01em}
+.rhead p{margin:0;color:var(--mute);font-size:14px}
+.demo{background:var(--acc2);color:#5a1d05;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+.sorts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+@media (max-width:640px){.sorts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sorts button{text-align:left;min-height:68px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.sorts button b{display:block;font-size:14px}
+.sorts button span{font-size:18px;font-weight:800}
+.sorts button small{display:block;color:var(--mute);font-size:13px}
+.sorts button[aria-pressed=true]{border-color:var(--sea);box-shadow:inset 0 0 0 2px var(--sea)}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+aside.filters{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 16px 14px;position:sticky;top:76px}
+@media (max-width:900px){aside.filters{position:static}aside.filters details:not([open]) .fbody{display:none}}
+.filters h3{font-size:15px;margin:14px 0 8px}
+.filters label{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer;font-size:15px}
+.filters label em{margin-left:auto;font-style:normal;color:var(--mute);font-size:13px}
+.filters input{width:20px;height:20px;accent-color:var(--sea)}
+.filters summary{min-height:48px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+.filters .reset{margin-top:8px;width:100%}
+.list{display:grid;gap:12px}
+.fc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+@media (max-width:640px){.fc{grid-template-columns:1fr}}
+.leg{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;padding:6px 0}
+.leg+.leg{border-top:1px dashed var(--line);padding-top:12px;margin-top:6px}
+@media (max-width:520px){.leg{grid-template-columns:1fr}}
+.al{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700}
+.al i{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;font-style:normal;font-size:12px;font-weight:800}
+.al small{display:block;color:var(--mute);font-weight:500;font-size:12px}
+.tl{display:grid;grid-template-columns:auto minmax(40px,1fr) auto;gap:10px;align-items:center}
+.tl b{font-size:22px;letter-spacing:-.01em;display:block;line-height:1.1}
+.tl small{color:var(--mute);font-size:13px}
+.tl .mid{text-align:center;font-size:13px;color:var(--mute)}
+.tl .mid .bar{height:2px;background:var(--line);margin:6px 0;position:relative}
+.tl .mid .bar i{position:absolute;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--card);border:2px solid var(--acc);transform:translateX(-50%)}
+.tl .mid .dir{color:var(--ok);font-weight:700}
+.tl .r{text-align:right}
+.plus{font-size:11px;color:var(--acc);font-weight:800;vertical-align:super}
+.pr{text-align:right;display:grid;gap:8px;justify-items:end;min-width:180px}
+@media (max-width:640px){.pr{justify-items:stretch;text-align:left;grid-template-columns:1fr 1fr;align-items:center}.pr .amt{grid-column:1/-1}}
+.amt b{font-size:24px;font-weight:850;letter-spacing:-.02em}
+.amt small{display:block;color:var(--mute);font-size:12px}
+.badge{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--acc2);color:#7a2a0c;margin-bottom:4px}
+.skel{height:132px;border-radius:16px;background:linear-gradient(90deg,var(--card) 25%,var(--line) 50%,var(--card) 75%);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:28px;text-align:center;color:var(--mute)}
+.more{text-align:center;margin-top:14px}
+</style>
+<section id="results" class="w" aria-live="polite" hidden>
+  <div class="rhead"><h2 id="rTitle">검색 결과</h2><p id="rMeta"></p></div>
+  <div class="demo" id="demoNote" hidden>지금은 <b>예시 데이터</b>입니다. 실시간 운임 서버를 연결하면 실제 항공편과 가격이 표시됩니다.</div>
+  <div class="sorts" id="sorts" role="group" aria-label="정렬"></div>
+  <div class="layout">
+    <aside class="filters" aria-label="필터">
+      <details open id="fDetails"><summary>필터</summary>
+        <div class="fbody">
+          <h3>경유</h3><div id="fStops"></div>
+          <h3>출발 시간</h3><div id="fTimes"></div>
+          <h3>항공사</h3><div id="fAir"></div>
+          <button type="button" class="btn sm reset" id="fReset">필터 초기화</button>
+        </div>
+      </details>
+    </aside>
+    <div><div class="list" id="list"></div><div class="more"><button type="button" class="btn" id="moreBtn" hidden>항공편 더 보기</button></div></div>
+  </div>
+</section>
+
+<style>
+.band{padding:clamp(48px,7vw,88px) 0}
+.band h2{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0 0 10px;letter-spacing:-.02em}
+.band .sub{color:var(--mute);margin:0 0 24px;max-width:640px}
+.routes{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.route{display:flex;flex-direction:column;gap:6px;text-align:left;padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--card);cursor:pointer;min-height:120px}
+.route .pair{font-size:22px;font-weight:850;letter-spacing:-.01em}
+.route .pair span{color:var(--acc)}
+.route small{color:var(--mute);font-size:14px}
+.route .tag{font-size:13px;font-weight:700;color:var(--sea2)}
+@media (hover:hover) and (pointer:fine){.route{transition:border-color .15s,transform .15s}.route:hover{border-color:var(--acc);transform:translateY(-2px)}}
+</style>
+<section class="band" id="routes">
+  <div class="w">
+    <h2>일본 노선부터 바로 찾기</h2>
+    <p class="sub">한국에서 가장 많이 타는 일본·동남아 노선입니다. 누르면 3주 뒤 4박 일정으로 바로 검색합니다.</p>
+    <div class="routes" id="routeList"></div>
+  </div>
+</section>
+
+<style>
+.how{background:var(--sea);color:#fff}
+.how .sub{color:#c9d9e8}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:820px){.steps{grid-template-columns:1fr}}
+.stp{background:#ffffff10;border:1px solid #ffffff22;border-radius:16px;padding:20px}
+.stp b{display:block;font-size:19px;margin-bottom:6px}
+.stp p{margin:0;color:#c9d9e8;font-size:15px}
+.stp .n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--acc);font-weight:800;margin-bottom:10px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+@media (max-width:820px){.facts{grid-template-columns:1fr}}
+.fact{border-top:2px solid #ffffff33;padding-top:12px}
+.fact b{font-size:30px;font-weight:850;display:block;line-height:1.2}
+.fact span{color:#c9d9e8;font-size:14px}
+</style>
+<section class="band how" id="how">
+  <div class="w">
+    <h2>가격은 이렇게 나옵니다</h2>
+    <p class="sub">검색할 때마다 항공사와 예약처의 운임을 조회합니다. 화면의 금액은 조회 시점 기준이라 좌석이 줄면 바뀔 수 있고, 최종 금액은 예약 단계에서 확정됩니다.</p>
+    <div class="steps">
+      <div class="stp"><span class="n">1</span><b>조건 입력</b><p>출발·도착 공항, 날짜, 인원과 좌석 등급을 고릅니다. 도시 코드(TYO, OSA)를 넣으면 그 도시의 공항을 함께 찾습니다.</p></div>
+      <div class="stp"><span class="n">2</span><b>비교·정렬</b><p>최저가, 최단 시간, 이른 출발, 추천 순으로 바꿔 보고 직항·항공사·출발 시간으로 거릅니다.</p></div>
+      <div class="stp"><span class="n">3</span><b>예약 또는 상담</b><p>예약처를 열어 직접 결제하거나, 단체·학생·출장처럼 손이 가는 발권은 Dotravel에 맡깁니다.</p></div>
+    </div>
+    <div class="facts">
+      <div class="fact"><b>30분</b><span>같은 조건의 검색 결과를 다시 쓰는 최대 시간</span></div>
+      <div class="fact"><b>80개+</b><span>운임 조회 업체가 다루는 시장 수 (대형·저비용 항공사 포함)</span></div>
+      <div class="fact"><b>10년+</b><span>항공 발권 전문 경력</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.consult{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start}
+@media (max-width:860px){.consult{grid-template-columns:1fr}}
+.consult ul{margin:0;padding-left:20px;color:var(--mute)}
+.consult li{margin:6px 0}
+form.cf{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;display:grid;gap:12px}
+form.cf .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){form.cf .two{grid-template-columns:1fr}}
+form.cf textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:12px;background:var(--sand);padding:12px 14px;font:inherit;font-size:16px;resize:vertical}
+.out{background:var(--sand);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;white-space:pre-wrap}
+.note{font-size:13px;color:var(--mute)}
+</style>
+<section class="band" id="consult">
+  <div class="w consult">
+    <div>
+      <h2>발권을 맡기고 싶다면</h2>
+      <p class="sub">검색으로 찾은 항공편을 그대로 적어 보내면 여행사가 좌석과 요금을 다시 확인해 안내합니다.</p>
+      <ul>
+        <li>10명 이상 단체, 수학여행, 기업 출장</li>
+        <li>항공권과 호텔·현지 일정을 함께 잡을 때</li>
+        <li>여수·순천·광양에서 출발 공항까지 이동이 필요할 때</li>
+        <li>이름 변경, 일정 변경, 환불처럼 예약 후 처리</li>
+      </ul>
+    </div>
+    <form class="cf" id="cform" novalidate>
+      <div class="two">
+        <div class="fld"><label for="cName">이름</label><input id="cName" autocomplete="name" required></div>
+        <div class="fld"><label for="cTel">연락처</label><input id="cTel" type="tel" autocomplete="tel" inputmode="tel" required></div>
+      </div>
+      <div class="fld"><label for="cMemo">원하는 항공편·요청</label><textarea id="cMemo" placeholder="예: 1월 10일 인천→간사이 오전 출발, 성인 2명"></textarea></div>
+      <button class="btn pri" type="submit">상담 내용 만들기</button>
+      <div id="cOut" hidden></div>
+    </form>
+  </div>
+</section>
+
+<style>
+.faq details{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:10px}
+.faq summary{min-height:56px;display:flex;align-items:center;padding:0 18px;font-weight:700;cursor:pointer}
+.faq p{margin:0;padding:0 18px 16px;color:var(--mute)}
+</style>
+<section class="band faq" id="faq">
+  <div class="w">
+    <h2>자주 묻는 질문</h2>
+    <details><summary>화면의 가격으로 바로 살 수 있나요?</summary><p>조회 시점의 운임이라 예약처에서 다시 확인됩니다. 좌석이 빠르게 팔리는 날은 금액이 오르거나 내려갈 수 있습니다. 결제 전 예약처 화면의 금액이 최종입니다.</p></details>
+    <details><summary>왕복 금액은 한 장짜리 표인가요?</summary><p>왕복 검색의 금액은 여정 전체 기준입니다. 다만 가는 편과 오는 편을 서로 다른 예약처에서 따로 사야 하는 조합도 있어, 예약처 목록에서 어느 구간을 사는지 표시해 드립니다.</p></details>
+    <details><summary>수하물 요금도 포함인가요?</summary><p>저비용 항공사는 위탁 수하물이 따로 붙는 경우가 많습니다. 결과 카드의 금액은 기본 운임 기준이고, 수하물은 예약처에서 추가합니다.</p></details>
+    <details><summary>여수공항에서 출발하는 국제선도 찾을 수 있나요?</summary><p>출발에 RSU(여수)를 넣으면 검색됩니다. 국제선 직항이 없을 때는 김포·인천 경유편이나, 인천·부산 출발편을 함께 비교해 보세요.</p></details>
+  </div>
+</section>
+</main>
+
+<style>
+footer{background:#081f36;color:#c9d9e8;padding:36px 0 48px;font-size:14px}
+footer b{color:#fff}
+footer .row{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px}
+footer .row span{white-space:nowrap}
+</style>
+<footer>
+  <div class="w">
+    <b id="fBrand">Dotravel</b>
+    <div class="row" id="fInfo"></div>
+    <p class="note" style="color:#9fb6cb;margin-top:14px">항공 운임은 조회 시점 기준이며 예약처 사정에 따라 바뀔 수 있습니다. 이 사이트는 항공권 검색과 예약처 연결, 여행사 상담을 제공합니다.</p>
+  </div>
+</footer>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:60;display:grid;place-items:end center;background:#0008}
+.sheet[hidden]{display:none}
+.sheet .box{width:min(640px,100%);max-height:86vh;overflow:auto;background:var(--card);border-radius:20px 20px 0 0;padding:20px}
+@media (min-width:700px){.sheet{place-items:center}.sheet .box{border-radius:20px}}
+.sheet h3{margin:0 0 4px;font-size:20px}
+.prov{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.prov small{display:block;color:var(--mute)}
+.close{float:right;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--sand);cursor:pointer;font-size:20px}
+</style>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div class="box"><button type="button" class="close" id="shClose" aria-label="닫기">×</button><h3 id="shT">예약처</h3><div id="shBody"></div></div>
+</div>
+
+<script>
+{
+/* ===== 설정: 배포 후 여기만 바꾸면 됩니다 ===== */
+const CONFIG={
+  apiBase:"https://flight-fares.kedotaiji.workers.dev",               // Cloudflare Worker 주소 (예: https://flights.example.workers.dev). 비우면 예시 데이터로 동작
+  brand:"Dotravel",
+  agency:"Dotravel",
+  kakaoUrl:"https://pf.kakao.com/_xmVUwu/chat",              // 카카오톡 채널 채팅 링크
+  phone:"061-684-2244",                 // 대표 전화
+  biz:{"상호":"Dotravel","주소":"전라남도 여수시 시청로 67","대표":"김은도","사업자등록번호":"338-27-00237","관광사업 등록번호":"제2021-000003호","통신판매업 신고번호":"제2016-전남여수-0110호"}
+};
+
+const AP=[["ICN","인천","서울",37.46,126.44],["GMP","김포","서울",37.56,126.79],["PUS","김해","부산",35.18,128.94],["CJU","제주","제주",33.51,126.49],["RSU","여수","여수",34.84,127.62],["TAE","대구","대구",35.89,128.66],["CJJ","청주","청주",36.72,127.5],["MWX","무안","무안",34.99,126.38],["KWJ","광주","광주",35.12,126.81],
+["TYO","도쿄 전체","도쿄",35.68,139.77],["NRT","나리타","도쿄",35.77,140.39],["HND","하네다","도쿄",35.55,139.78],["OSA","오사카 전체","오사카",34.69,135.5],["KIX","간사이","오사카",34.43,135.24],["FUK","후쿠오카","후쿠오카",33.59,130.45],["CTS","신치토세","삿포로",42.78,141.69],["OKA","나하","오키나와",26.2,127.65],["NGO","주부","나고야",34.86,136.81],["KMJ","구마모토","구마모토",32.84,130.86],["KOJ","가고시마","가고시마",31.8,130.72],["MYJ","마쓰야마","마쓰야마",33.83,132.7],["TAK","다카마쓰","다카마쓰",34.21,134.02],["HIJ","히로시마","히로시마",34.44,132.92],["SDJ","센다이","센다이",38.14,140.92],["OIT","오이타","오이타",33.48,131.74],["NGS","나가사키","나가사키",32.92,129.91],
+["TPE","타오위안","타이베이",25.08,121.23],["HKG","홍콩","홍콩",22.31,113.91],["BKK","수완나품","방콕",13.69,100.75],["DAD","다낭","다낭",16.04,108.2],["CXR","깜라인","나트랑",11.99,109.22],["PQC","푸꾸옥","푸꾸옥",10.17,103.99],["SGN","떤선녓","호찌민",10.82,106.65],["HAN","노이바이","하노이",21.22,105.81],["CEB","막탄","세부",10.31,123.98],["MNL","니노이 아키노","마닐라",14.51,121.02],["SIN","창이","싱가포르",1.36,103.99],["KUL","쿠알라룸푸르","쿠알라룸푸르",2.75,101.71],["BKI","코타키나발루","코타키나발루",5.94,116.05],["DPS","응우라라이","발리",-8.75,115.17],["GUM","괌","괌",13.48,144.8],["SPN","사이판","사이판",15.12,145.73],["PVG","푸둥","상하이",31.14,121.81],["HNL","호놀룰루","하와이",21.32,-157.92],["LAX","로스앤젤레스","LA",33.94,-118.41]];
+const APM=Object.fromEntries(AP.map(a=>[a[0],a]));
+const AIR={KE:["대한항공","#0b5aa6"],OZ:["아시아나항공","#6b4b3e"],"7C":["제주항공","#f26b21"],LJ:["진에어","#5a2d82"],TW:["티웨이항공","#d6001c"],BX:["에어부산","#1b5faa"],ZE:["이스타항공","#c8102e"],RS:["에어서울","#00a29a"],YP:["에어프레미아","#1f3a5f"],JL:["일본항공","#cc0000"],NH:["전일본공수","#13448f"],MM:["피치","#d6247b"],VJ:["비엣젯","#e2001a"],VN:["베트남항공","#00677f"],TG:["타이항공","#5b2a86"],CI:["중화항공","#d6417d"],CX:["캐세이퍼시픽","#006564"],SQ:["싱가포르항공","#f99f1c"]};
+const ROUTES=[["ICN","KIX","1시간 50분대","가장 많이 찾는 일본 노선"],["ICN","NRT","2시간 20분대","도쿄 나리타"],["GMP","HND","2시간 10분대","도심 가까운 김포-하네다"],["PUS","FUK","1시간 안팎","부산에서 가장 가까운 일본"],["ICN","FUK","1시간 20분대","주말 여행 1순위"],["ICN","CTS","2시간 50분대","겨울 홋카이도"],["ICN","OKA","2시간 20분대","따뜻한 남쪽 섬"],["PUS","KIX","1시간 30분대","부산 출발 오사카"],["ICN","DAD","4시간 40분대","가족 휴양"],["ICN","BKK","5시간 40분대","동남아 대표 노선"]];
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const addDays=(n,base=new Date())=>{const d=new Date(base);d.setDate(d.getDate()+n);return d};
+const hm=m=>Math.floor(m/60)+"시간"+(m%60?" "+(m%60)+"분":"");
+const won=(n,c)=>{try{return new Intl.NumberFormat("ko-KR",{style:"currency",currency:c||"KRW",maximumFractionDigits:0}).format(n)}catch(e){return Math.round(n).toLocaleString("ko-KR")+" "+(c||"")}};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* brand + footer */
+$("#brandName").textContent=CONFIG.brand;$("#fBrand").textContent=CONFIG.agency;
+$("#fInfo").innerHTML=Object.entries(CONFIG.biz).filter(([k,v])=>v).map(([k,v])=>"<span>"+esc(k)+" "+esc(v)+"</span>").join("")+(CONFIG.phone?"<span>전화 "+esc(CONFIG.phone)+"</span>":"");
+$("#aplist").innerHTML=AP.map(a=>'<option value="'+a[0]+" "+esc(a[1])+(a[1]!==a[2]&&!a[1].includes("전체")?" ("+esc(a[2])+")":"")+'">').join("");
+if(!CONFIG.apiBase){$("#modeLine").classList.add("demo");$("#modeLine span").textContent="예시 데이터로 동작 중 · 서버 연결 시 실시간 운임";}
+
+/* form state */
+const st={trip:"rt",pax:{adults:1,children:0,infants:0}};
+$("#dep").value=ymd(addDays(21));$("#ret").value=ymd(addDays(25));$("#dep").min=$("#ret").min=ymd(new Date());$("#dep").max=$("#ret").max=ymd(addDays(330));
+const code=v=>{const m=String(v).trim().toUpperCase().match(/^[A-Z]{3}/);return m?m[0]:""};
+function scene(){const f=APM[code($("#from").value)],t=APM[code($("#to").value)];$("#scFrom").textContent=code($("#from").value)||"···";$("#scTo").textContent=code($("#to").value)||"···";$("#scFromN").textContent=f?f[2]:"";$("#scToN").textContent=t?t[2]:""}
+["#from","#to"].forEach(s=>$(s).addEventListener("input",scene));
+$$(".tab").forEach(b=>b.addEventListener("click",()=>{st.trip=b.dataset.trip;$$(".tab").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#ret").disabled=st.trip==="ow"}));
+$("#swap").addEventListener("click",()=>{const a=$("#from").value;$("#from").value=$("#to").value;$("#to").value=a;scene()});
+$("#dep").addEventListener("change",()=>{if($("#ret").value<$("#dep").value)$("#ret").value=ymd(addDays(4,new Date($("#dep").value+"T00:00")));$("#ret").min=$("#dep").value});
+const cabinName={economy:"일반석",premium_economy:"프리미엄 일반석",business:"비즈니스석",first:"일등석"};
+function paxLabel(){const p=st.pax;const parts=["성인 "+p.adults];if(p.children)parts.push("소아 "+p.children);if(p.infants)parts.push("유아 "+p.infants);$("#paxbtn").textContent=parts.join(", ")+" · "+cabinName[$("#cabin").value];["adults","children","infants"].forEach(k=>$("#o-"+k).textContent=p[k])}
+$("#paxpop").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(!b)return;const p=st.pax,k=b.dataset.p,n=p[k]+ +b.dataset.d;const total=p.adults+p.children+p.infants- p[k]+n;if(n<(k==="adults"?1:0)||total>9)return;if(k==="infants"&&n>p.adults)return;if(k==="adults"&&p.infants>n)p.infants=n;p[k]=n;paxLabel()});
+$("#cabin").addEventListener("change",paxLabel);
+function togglePax(open){$("#paxpop").hidden=!open;$("#paxbtn").setAttribute("aria-expanded",open)}
+$("#paxbtn").addEventListener("click",()=>togglePax($("#paxpop").hidden));$("#paxdone").addEventListener("click",()=>togglePax(false));
+document.addEventListener("click",e=>{if(!e.target.closest(".pax"))togglePax(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){togglePax(false);closeSheet()}});
+
+/* recent searches */
+function recent(){const r=store.get("fl_recent",[]);const el=$("#recent");if(!r.length){el.hidden=true;return}el.hidden=false;el.innerHTML="최근 검색"+r.map((q,i)=>'<button type="button" data-i="'+i+'">'+esc(q.from+" → "+q.to+" · "+q.dep.slice(5).replace("-","/"))+(q.ret?" ~ "+esc(q.ret.slice(5).replace("-","/")):"")+"</button>").join("")}
+$("#recent").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const q=store.get("fl_recent",[])[+b.dataset.i];if(q)fill(q,true)});
+function fill(q,go){$("#from").value=q.from+" "+(APM[q.from]?.[1]||"");$("#to").value=q.to+" "+(APM[q.to]?.[1]||"");$("#dep").value=q.dep;if(q.ret){$("#ret").value=q.ret;st.trip="rt"}else st.trip="ow";$$(".tab").forEach(x=>x.setAttribute("aria-pressed",x.dataset.trip===st.trip));$("#ret").disabled=st.trip==="ow";scene();if(go)$("#search").requestSubmit()}
+
+/* popular routes */
+$("#routeList").innerHTML=ROUTES.map((r,i)=>'<button type="button" class="route" data-i="'+i+'"><span class="tag">'+esc(r[3])+'</span><span class="pair">'+r[0]+' <span>→</span> '+r[1]+'</span><small>'+esc(APM[r[0]][2])+" → "+esc(APM[r[1]][2])+" · 비행 "+esc(r[2])+"</small></button>").join("");
+$("#routeList").addEventListener("click",e=>{const b=e.target.closest(".route");if(!b)return;const r=ROUTES[+b.dataset.i];fill({from:r[0],to:r[1],dep:ymd(addDays(21)),ret:ymd(addDays(25))},false);$("#search").scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>$("#search").requestSubmit(),350)});
+
+/* search */
+let RES=[],VIEW={sort:"best",stops:"any",times:new Set(),air:new Set(),n:12},LAST=null;
+$("#search").addEventListener("submit",async e=>{
+  e.preventDefault();const err=$("#err");err.hidden=true;
+  const q={from:code($("#from").value),to:code($("#to").value),dep:$("#dep").value,ret:st.trip==="rt"?$("#ret").value:"",direct:$("#direct").checked,cabin:$("#cabin").value,...st.pax};
+  const msg=!/^[A-Z]{3}$/.test(q.from)?"출발 공항을 목록에서 고르거나 3글자 코드로 입력하세요.":!/^[A-Z]{3}$/.test(q.to)?"도착 공항을 목록에서 고르거나 3글자 코드로 입력하세요.":q.from===q.to?"출발지와 도착지가 같습니다.":!q.dep?"가는 날을 고르세요.":q.dep<ymd(new Date())?"가는 날이 지났습니다.":st.trip==="rt"&&(!q.ret||q.ret<q.dep)?"오는 날은 가는 날과 같거나 뒤여야 합니다.":"";
+  if(msg){err.textContent=msg;err.hidden=false;return}
+  LAST=q;const r=store.get("fl_recent",[]).filter(x=>!(x.from===q.from&&x.to===q.to&&x.dep===q.dep&&x.ret===q.ret));r.unshift({from:q.from,to:q.to,dep:q.dep,ret:q.ret});store.set("fl_recent",r.slice(0,4));recent();
+  const sec=$("#results");sec.hidden=false;$("#rTitle").textContent=q.from+" → "+q.to+(q.ret?" 왕복":" 편도");$("#rMeta").textContent="조회 중…";$("#sorts").innerHTML="";$("#list").innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';$("#moreBtn").hidden=true;
+  sec.scrollIntoView({behavior:"smooth",block:"start"});$("#goBtn").disabled=true;
+  try{
+    const data=await (CONFIG.apiBase?live(q):demo(q));
+    RES=data.items;VIEW={sort:"best",stops:q.direct?"0":"any",times:new Set(),air:new Set(),n:12};
+    $("#demoNote").hidden=!data.demo;
+    const when=data.observed?new Date(data.observed):new Date();
+    $("#rMeta").textContent=RES.length+"개 항공편 · "+pad(when.getHours())+":"+pad(when.getMinutes())+" 조회 · "+paxText(q);
+    buildFilters();render();
+  }catch(x){$("#rMeta").textContent="";$("#list").innerHTML='<div class="empty"><b>운임을 불러오지 못했습니다.</b><br>'+esc(x.message||"잠시 후 다시 시도하세요.")+'</div>'}
+  finally{$("#goBtn").disabled=false}
+});
+const paxText=q=>"성인 "+q.adults+(q.children?", 소아 "+q.children:"")+(q.infants?", 유아 "+q.infants:"")+" · "+cabinName[q.cabin];
+
+async function live(q){
+  const body={origin:q.from,destination:q.to,departure_date:q.dep,return_date:q.ret||undefined,adults:q.adults,children:q.children,infants_on_lap:q.infants,cabin_class:q.cabin,max_stops:q.direct?0:undefined};
+  const res=await fetch(CONFIG.apiBase.replace(/\/$/,"")+"/api/search",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j=await res.json().catch(()=>({}));
+  if(!res.ok)throw new Error(j.error||"서버 응답 "+res.status);
+  const leg=l=>{if(!l)return null;const s=l.segments||[];const a=s[0]||{},b=s[s.length-1]||{};return{carrier:l.carrier||"",code:a.marketing_carrier_code||"",flights:s.map(x=>(x.marketing_carrier_code||"")+(x.flight_number||"")).join(", "),from:a.departure_airport,to:b.arrival_airport,dep:a.departure_time_local,arr:b.arrival_time_local,dur:l.duration_minutes||s.reduce((t,x)=>t+(x.duration_minutes||0),0),stops:Math.max(0,s.length-1),via:s.slice(0,-1).map(x=>x.arrival_airport)}};
+  return{demo:false,observed:j.observed_at,items:(j.itineraries||[]).map((it,i)=>({id:it.ignav_id||String(i),price:it.price?.amount??0,cur:it.price?.currency||"KRW",out:leg(it.outbound),in:leg(it.inbound),bags:it.bags||null,mixed:!!it.has_mixed_carriers})).filter(x=>x.out)};
+}
+
+/* 예시 데이터: 서버 미연결 시에만 사용. 실제 운임이 아님 */
+function demo(q){
+  let seed=[...(q.from+q.to+q.dep+q.ret)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
+  const A=APM[q.from],B=APM[q.to];const R=6371,toR=x=>x*Math.PI/180;
+  const km=A&&B?2*R*Math.asin(Math.sqrt(Math.sin(toR(B[3]-A[3])/2)**2+Math.cos(toR(A[3]))*Math.cos(toR(B[3]))*Math.sin(toR(B[4]-A[4])/2)**2)):1000;
+  const base=Math.round(km/780*60+35);const jp=B&&B[3]>24&&B[4]>127&&B[4]<146;
+  const pool=jp?["KE","OZ","7C","LJ","TW","BX","ZE","RS","JL","NH","MM"]:km>2500?["KE","OZ","7C","LJ","TW","VJ","VN","TG","CX","SQ","YP"]:["KE","OZ","7C","LJ","TW","BX","ZE"];
+  const lcc=["7C","LJ","TW","BX","ZE","RS","MM","VJ"];const hub=["ICN","GMP","PUS"].includes(q.from)?(q.from==="ICN"?"PUS":"ICN"):"ICN";
+  const mul=(q.adults+q.children*0.8+q.infants*0.1)*({economy:1,premium_economy:1.7,business:3.2,first:5}[q.cabin]);
+  const mk=(date,from,to,c,stop)=>{const h=6+Math.floor(rnd()*16),m=[0,5,10,15,20,25,30,35,40,45,50,55][Math.floor(rnd()*12)];const dur=stop?base+90+Math.floor(rnd()*240):base+Math.floor(rnd()*20);const d=new Date(date+"T"+pad(h)+":"+pad(m)+":00");const sea=!jp&&B&&B[4]<120;const tz=sea?(to===q.to?-120:120):0;const a=new Date(d.getTime()+(dur+tz)*60000);const iso=x=>ymd(x)+"T"+pad(x.getHours())+":"+pad(x.getMinutes())+":00";return{carrier:AIR[c][0],code:c,flights:c+(100+Math.floor(rnd()*800))+(stop?", "+c+(100+Math.floor(rnd()*800)):""),from,to,dep:iso(d),arr:iso(a),dur,stops:stop,via:stop?[hub]:[]}};
+  const n=14+Math.floor(rnd()*8),items=[];
+  for(let i=0;i<n;i++){const c=pool[Math.floor(rnd()*pool.length)];const stop=q.direct?0:(rnd()<.22?1:0);const isL=lcc.includes(c);
+    let p=(km*(isL?78:118)+(isL?55000:95000))*(0.75+rnd()*0.7)*(stop?0.82:1);if(q.ret)p*=1.85;p=Math.round(p*mul/100)*100;
+    items.push({id:"demo"+i,price:p,cur:"KRW",out:mk(q.dep,q.from,q.to,c,stop),in:q.ret?mk(q.ret,q.to,q.from,c,stop):null,bags:isL?{carry_on:1,checked:0}:{carry_on:1,checked:1},mixed:false})}
+  return new Promise(r=>setTimeout(()=>r({demo:true,observed:null,items}),650));
+}
+
+/* filters + sorting */
+const total=x=>x.out.dur+(x.in?x.in.dur:0), hour=s=>+(s||"T00").split("T")[1].slice(0,2), maxStops=x=>Math.max(x.out.stops,x.in?x.in.stops:0);
+const TIMES=[["dawn","새벽 0~6시",0,6],["am","오전 6~12시",6,12],["pm","오후 12~18시",12,18],["eve","저녁 18~24시",18,24]];
+function buildFilters(){
+  const cnt=f=>RES.filter(f).length;
+  $("#fStops").innerHTML=[["any","전체",()=>true],["0","직항",x=>maxStops(x)===0],["1","경유 1회 이하",x=>maxStops(x)<=1]].map(s=>'<label><input type="radio" name="stops" value="'+s[0]+'"'+(VIEW.stops===s[0]?" checked":"")+"> "+s[1]+"<em>"+cnt(s[2])+"</em></label>").join("");
+  $("#fTimes").innerHTML=TIMES.map(t=>'<label><input type="checkbox" name="time" value="'+t[0]+'"> '+t[1]+"<em>"+cnt(x=>{const h=hour(x.out.dep);return h>=t[2]&&h<t[3]})+"</em></label>").join("");
+  const airs=[...new Set(RES.map(x=>x.out.code))].sort((a,b)=>Math.min(...RES.filter(x=>x.out.code===a).map(x=>x.price))-Math.min(...RES.filter(x=>x.out.code===b).map(x=>x.price)));
+  $("#fAir").innerHTML=airs.map(c=>{const ps=RES.filter(x=>x.out.code===c);return '<label><input type="checkbox" name="air" value="'+esc(c)+'"> '+esc((AIR[c]||[ps[0].out.carrier||c])[0])+"<em>"+won(Math.min(...ps.map(x=>x.price)),ps[0].cur)+"~</em></label>"}).join("");
+}
+$(".filters").addEventListener("change",e=>{const t=e.target;if(t.name==="stops")VIEW.stops=t.value;if(t.name==="time")t.checked?VIEW.times.add(t.value):VIEW.times.delete(t.value);if(t.name==="air")t.checked?VIEW.air.add(t.value):VIEW.air.delete(t.value);VIEW.n=12;render()});
+$("#fReset").addEventListener("click",()=>{VIEW={...VIEW,stops:"any",times:new Set(),air:new Set(),n:12};buildFilters();render()});
+if(matchMedia("(max-width:900px)").matches)$("#fDetails").open=false;
+function filtered(){return RES.filter(x=>(VIEW.stops==="any"||maxStops(x)<=+VIEW.stops)&&(!VIEW.times.size||TIMES.some(t=>VIEW.times.has(t[0])&&hour(x.out.dep)>=t[2]&&hour(x.out.dep)<t[3]))&&(!VIEW.air.size||VIEW.air.has(x.out.code)))}
+function sorted(list,k){const minP=Math.min(...list.map(x=>x.price)),minD=Math.min(...list.map(total));const score=x=>x.price/minP+0.6*total(x)/minD+0.25*maxStops(x);const f={best:(a,b)=>score(a)-score(b),cheap:(a,b)=>a.price-b.price,fast:(a,b)=>total(a)-total(b)||a.price-b.price,early:(a,b)=>a.out.dep.localeCompare(b.out.dep)}[k];return [...list].sort(f)}
+function render(){
+  const list=filtered();
+  if(!list.length){$("#sorts").innerHTML="";$("#list").innerHTML='<div class="empty"><b>조건에 맞는 항공편이 없습니다.</b><br>필터를 줄이거나 날짜를 바꿔 보세요.</div>';$("#moreBtn").hidden=true;return}
+  const S=[["best","추천","가격·시간 균형"],["cheap","최저가",""],["fast","최단 시간",""],["early","이른 출발",""]];
+  $("#sorts").innerHTML=S.map(s=>{const top=sorted(list,s[0])[0];const v=s[0]==="fast"?hm(total(top)):s[0]==="early"?top.out.dep.slice(11,16)+" 출발":won(top.price,top.cur);return '<button type="button" data-s="'+s[0]+'" aria-pressed="'+(VIEW.sort===s[0])+'"><b>'+s[1]+"</b><span>"+esc(v)+"</span><small>"+esc(s[0]==="fast"||s[0]==="early"?won(top.price,top.cur):s[2])+"</small></button>"}).join("");
+  const minP=Math.min(...list.map(x=>x.price)),minD=Math.min(...list.map(total));
+  const rows=sorted(list,VIEW.sort);
+  $("#list").innerHTML=rows.slice(0,VIEW.n).map(x=>card(x,minP,minD)).join("");
+  $("#moreBtn").hidden=rows.length<=VIEW.n;
+}
+$("#sorts").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;VIEW.sort=b.dataset.s;render()});
+$("#moreBtn").addEventListener("click",()=>{VIEW.n+=12;render()});
+function legHtml(l,label){const a=AIR[l.code]||[l.carrier||l.code,"#0f4170"];const days=Math.round((new Date(l.arr.slice(0,10))-new Date(l.dep.slice(0,10)))/864e5);
+  return '<div class="leg"><div class="al"><i style="background:'+a[1]+'">'+esc(l.code)+"</i><div>"+esc(a[0])+"<small>"+esc(label)+" · "+esc(l.flights)+"</small></div></div>"+
+  '<div class="tl"><div><b>'+esc(l.dep.slice(11,16))+"</b><small>"+esc(l.from)+" "+esc(l.dep.slice(5,10).replace("-","/"))+'</small></div><div class="mid">'+esc(hm(l.dur))+'<div class="bar">'+l.via.map((v,i)=>'<i style="left:'+((i+1)*100/(l.via.length+1))+'%"></i>').join("")+"</div>"+(l.stops?esc(l.via.join(", "))+" 경유 "+l.stops+"회":'<span class="dir">직항</span>')+'</div><div class="r"><b>'+esc(l.arr.slice(11,16))+(days>0?'<span class="plus">+'+days+"</span>":"")+"</b><small>"+esc(l.to)+"</small></div></div></div>"}
+function card(x,minP,minD){const tags=[];if(x.price===minP)tags.push("최저가");if(total(x)===minD)tags.push("최단 시간");
+  const bag=x.bags?(x.bags.checked?"위탁 수하물 포함":"기내 수하물만"):"";
+  return '<article class="fc"><div>'+legHtml(x.out,"가는 편")+(x.in?legHtml(x.in,"오는 편"):"")+'</div><div class="pr"><div class="amt">'+tags.map(t=>'<span class="badge">'+t+"</span> ").join("")+"<b>"+esc(won(x.price,x.cur))+"</b><small>"+(LAST&&LAST.ret?"왕복 ":"편도 ")+"총액 · "+esc(paxText(LAST))+(bag?" · "+bag:"")+'</small></div><button type="button" class="btn pri sm" data-book="'+esc(x.id)+'">예약처 보기</button><button type="button" class="btn sm" data-ask="'+esc(x.id)+'">발권 맡기기</button></div></article>'}
+
+/* booking sheet */
+function openSheet(title,html){$("#shT").textContent=title;$("#shBody").innerHTML=html;$("#sheet").hidden=false;$("#shClose").focus()}
+function closeSheet(){$("#sheet").hidden=true}
+$("#shClose").addEventListener("click",closeSheet);$("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
+const find=id=>RES.find(x=>x.id===id);
+const summary=x=>x.out.from+"→"+x.out.to+" "+x.out.dep.slice(0,10)+" "+x.out.dep.slice(11,16)+" "+x.out.flights+(x.in?" / "+x.in.from+"→"+x.in.to+" "+x.in.dep.slice(0,10)+" "+x.in.dep.slice(11,16)+" "+x.in.flights:"");
+$("#list").addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-book],button[data-ask]");if(!b)return;
+  const x=find(b.dataset.book||b.dataset.ask);if(!x)return;
+  if(b.dataset.ask){$("#cMemo").value=summary(x)+"\n"+paxText(LAST)+"\n검색 금액 "+won(x.price,x.cur);$("#consult").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("#cName").focus(),400);return}
+  if(!CONFIG.apiBase){openSheet("예약처",'<p class="note">예시 데이터라 예약처 링크가 없습니다. 실시간 운임 서버를 연결하면 이 자리에 항공사·여행사 예약 링크와 각 예약처의 금액이 나옵니다.</p><div class="prov"><div><b>'+esc(CONFIG.agency)+'</b><small>여행사 발권 상담</small></div><button class="btn sm" type="button" data-go-ask="'+esc(x.id)+'">상담 신청</button></div>');return}
+  openSheet("예약처 확인 중",'<div class="skel" style="height:60px"></div><div class="skel" style="height:60px;margin-top:8px"></div>');
+  try{const r=await fetch(CONFIG.apiBase.replace(/\/$/,"")+"/api/booking",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ignav_id:x.id})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"예약처를 찾지 못했습니다.");
+    const opts=j.booking_options||[];
+    const html=opts.map(o=>'<p class="note" style="margin:14px 0 0"><b>'+esc((o.legs||[]).map(l=>l==="outbound"?"가는 편":l==="inbound"?"오는 편":l).join(" + ")||"여정")+"</b></p>"+(o.links||[]).map(l=>{const u=String(l.url||"");const href=/^https?:\/\//.test(u)?u:"https://"+u;return '<div class="prov"><div><b>'+esc(l.provider_name)+"</b><small>"+esc(l.provider_type==="airline"?"항공사 직판":"여행사")+(l.fare_name?" · "+esc(l.fare_name):"")+(l.specificity==="search_results"?" · 예약처에서 편 다시 선택":"")+'</small></div><a class="btn pri sm" href="'+esc(href)+'" target="_blank" rel="noopener nofollow">'+esc(l.price&&l.price.amount?won(l.price.amount,l.price.currency):"열기")+" ↗</a></div>"}).join("")).join("");
+    openSheet("예약처",(html||'<p class="note">이 편은 지금 연결 가능한 예약처가 없습니다.</p>')+'<p class="note" style="margin-top:14px">왕복이 두 구간으로 나뉘어 있으면 구간마다 따로 예약해야 합니다. 결제 전 예약처 화면의 금액이 최종입니다.</p>');
+  }catch(z){openSheet("예약처",'<p class="note">'+esc(z.message)+'</p><div class="prov"><div><b>'+esc(CONFIG.agency)+'</b><small>여행사가 대신 확인해 드립니다</small></div><button class="btn sm" type="button" data-go-ask="'+esc(x.id)+'">상담 신청</button></div>')}
+});
+$("#shBody").addEventListener("click",e=>{const b=e.target.closest("[data-go-ask]");if(!b)return;closeSheet();const x=find(b.dataset.goAsk);if(x){$("#cMemo").value=summary(x)+"\n"+paxText(LAST)+"\n검색 금액 "+won(x.price,x.cur)}$("#consult").scrollIntoView({behavior:"smooth"})});
+$$("[data-open-consult]").forEach(a=>a.addEventListener("click",()=>setTimeout(()=>$("#cName").focus(),400)));
+
+/* consult form: builds a message to send by KakaoTalk or phone */
+$("#cform").addEventListener("submit",e=>{e.preventDefault();const n=$("#cName").value.trim(),t=$("#cTel").value.trim();const out=$("#cOut");
+  if(!n||!t){out.hidden=false;out.innerHTML='<p class="err">이름과 연락처를 적어 주세요.</p>';return}
+  const text="[항공권 발권 상담]\n이름: "+n+"\n연락처: "+t+"\n"+$("#cMemo").value.trim();
+  out.hidden=false;out.innerHTML='<div class="out" id="cText"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn sm" id="cCopy">내용 복사</button>'+(CONFIG.kakaoUrl?'<a class="btn pri sm" href="'+esc(CONFIG.kakaoUrl)+'" target="_blank" rel="noopener">카카오톡으로 보내기 ↗</a>':"")+'</div><p class="note">'+(CONFIG.phone?"전화 "+esc(CONFIG.phone)+" · ":"")+(CONFIG.kakaoUrl?"복사한 내용을 카카오톡 채널 대화창에 붙여 넣으면 접수됩니다.":"상담 채널이 아직 연결되지 않았습니다. 내용을 복사해 두세요.")+"</p>";
+  $("#cText").textContent=text;
+  $("#cCopy").addEventListener("click",ev=>{const btn=ev.currentTarget;try{navigator.clipboard.writeText(text).then(()=>{btn.textContent="복사됨"},()=>{btn.textContent="길게 눌러 복사"})}catch(z){btn.textContent="길게 눌러 복사"}});
+});
+
+recent();scene();paxLabel();
+}
+</script>
+</body>
+</html>

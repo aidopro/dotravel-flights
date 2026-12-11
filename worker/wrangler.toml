@@ -1,0 +1,11 @@
+name = "flight-fares"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://aidopro.github.io"
+MARKET = "KR"
+SEARCH_LIMIT = "20"
+
+# API key is a secret, never put it here:
+#   npx wrangler secret put IGNAV_API_KEY
