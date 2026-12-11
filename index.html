@@ -377,7 +377,8 @@ const CONFIG={
   brand:"Dotravel",
   agency:"Dotravel",
   kakaoUrl:"https://pf.kakao.com/_xmVUwu/chat",              // 카카오톡 채널 채팅 링크
-  phone:"061-684-2244",                 // 대표 전화
+  phone:"061-684-2244",
+  trip:{allianceid:"6882331",sid:"244831581"},  // 트립닷컴 제휴 ID (제휴 대시보드). 비워도 링크는 동작, 수수료만 안 잡힘                 // 대표 전화
   biz:{"상호":"Dotravel","주소":"전라남도 여수시 시청로 67","대표":"김은도","사업자등록번호":"338-27-00237","관광사업 등록번호":"제2021-000003호","통신판매업 신고번호":"제2016-전남여수-0110호"}
 };
 
@@ -516,9 +517,13 @@ $("#moreBtn").addEventListener("click",()=>{VIEW.n+=12;render()});
 function legHtml(l,label){const a=AIR[l.code]||[l.carrier||l.code,"#0f4170"];const days=Math.round((new Date(l.arr.slice(0,10))-new Date(l.dep.slice(0,10)))/864e5);
   return '<div class="leg"><div class="al"><i style="background:'+a[1]+'">'+esc(l.code)+"</i><div>"+esc(a[0])+"<small>"+esc(label)+" · "+esc(l.flights)+"</small></div></div>"+
   '<div class="tl"><div><b>'+esc(l.dep.slice(11,16))+"</b><small>"+esc(l.from)+" "+esc(l.dep.slice(5,10).replace("-","/"))+'</small></div><div class="mid">'+esc(hm(l.dur))+'<div class="bar">'+l.via.map((v,i)=>'<i style="left:'+((i+1)*100/(l.via.length+1))+'%"></i>').join("")+"</div>"+(l.stops?esc(l.via.join(", "))+" 경유 "+l.stops+"회":'<span class="dir">직항</span>')+'</div><div class="r"><b>'+esc(l.arr.slice(11,16))+(days>0?'<span class="plus">+'+days+"</span>":"")+"</b><small>"+esc(l.to)+"</small></div></div></div>"}
+/* 트립닷컴 제휴 링크: 같은 노선·날짜·인원으로 검색 결과를 엶 (편은 트립닷컴에서 다시 선택) */
+function tripUrl(x){const q=LAST||{},d=s=>s.slice(0,10),u=new URLSearchParams({dcity:x.out.from.toLowerCase(),acity:x.out.to.toLowerCase(),ddate:d(x.out.dep),triptype:x.in?"rt":"ow",class:{economy:"y",premium_economy:"s",business:"c",first:"f"}[q.cabin]||"y",quantity:q.adults||1,childqty:q.children||0,babyqty:q.infants||0,nonstoponly:q.direct?"on":"off",locale:"ko-KR",curr:"KRW"});
+  if(x.in)u.set("rdate",d(x.in.dep));if(CONFIG.trip.allianceid){u.set("Allianceid",CONFIG.trip.allianceid);u.set("SID",CONFIG.trip.sid)}
+  return "https://kr.trip.com/flights/showfarefirst?"+u}
 function card(x,minP,minD){const tags=[];if(x.price===minP)tags.push("최저가");if(total(x)===minD)tags.push("최단 시간");if(x.combo)tags.push("편도 2장");
   const bag=x.bags?(x.bags.checked?"위탁 수하물 포함":"기내 수하물만"):"";
-  return '<article class="fc"><div>'+legHtml(x.out,"가는 편")+(x.in?legHtml(x.in,"오는 편"):"")+'</div><div class="pr"><div class="amt">'+tags.map(t=>'<span class="badge">'+t+"</span> ").join("")+"<b>"+esc(won(x.price,x.cur))+"</b><small>"+(x.combo?"편도 2장 합계 · ":LAST&&LAST.ret?"왕복 총액 · ":"편도 총액 · ")+esc(paxText(LAST))+(bag?" · "+bag:"")+'</small></div><button type="button" class="btn pri sm" data-book="'+esc(x.id)+'">예약처 보기</button><button type="button" class="btn sm" data-ask="'+esc(x.id)+'">발권 맡기기</button></div></article>'}
+  return '<article class="fc"><div>'+legHtml(x.out,"가는 편")+(x.in?legHtml(x.in,"오는 편"):"")+'</div><div class="pr"><div class="amt">'+tags.map(t=>'<span class="badge">'+t+"</span> ").join("")+"<b>"+esc(won(x.price,x.cur))+"</b><small>"+(x.combo?"편도 2장 합계 · ":LAST&&LAST.ret?"왕복 총액 · ":"편도 총액 · ")+esc(paxText(LAST))+(bag?" · "+bag:"")+'</small></div><a class="btn pri sm" href="'+esc(tripUrl(x))+'" target="_blank" rel="noopener sponsored">트립닷컴에서 예약 ↗</a><button type="button" class="btn sm" data-ask="'+esc(x.id)+'">발권 맡기기</button></div></article>'}
 
 /* booking sheet */
 function openSheet(title,html){$("#shT").textContent=title;$("#shBody").innerHTML=html;$("#sheet").hidden=false;$("#shClose").focus()}
@@ -527,15 +532,9 @@ $("#shClose").addEventListener("click",closeSheet);$("#sheet").addEventListener(
 const find=id=>RES.find(x=>x.id===id);
 const summary=x=>x.out.from+"→"+x.out.to+" "+x.out.dep.slice(0,10)+" "+x.out.dep.slice(11,16)+" "+x.out.flights+(x.in?" / "+x.in.from+"→"+x.in.to+" "+x.in.dep.slice(0,10)+" "+x.in.dep.slice(11,16)+" "+x.in.flights:"");
 $("#list").addEventListener("click",async e=>{
-  const b=e.target.closest("button[data-book],button[data-ask]");if(!b)return;
-  const x=find(b.dataset.book||b.dataset.ask);if(!x)return;
-  if(b.dataset.ask){$("#cMemo").value=summary(x)+"\n"+paxText(LAST)+"\n검색 금액 "+won(x.price,x.cur);$("#consult").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("#cName").focus(),400);return}
-  if(!CONFIG.apiBase){openSheet("예약처",'<p class="note">예시 데이터라 예약처 링크가 없습니다. 실시간 운임 서버를 연결하면 이 자리에 항공사·여행사 예약 링크와 각 예약처의 금액이 나옵니다.</p><div class="prov"><div><b>'+esc(CONFIG.agency)+'</b><small>여행사 발권 상담</small></div><button class="btn sm" type="button" data-go-ask="'+esc(x.id)+'">상담 신청</button></div>');return}
-  openSheet("예약처 확인 중",'<div class="skel" style="height:60px"></div><div class="skel" style="height:60px;margin-top:8px"></div>');
-  try{const js=await Promise.all((x.combo||[x.id]).map(async id=>{const r=await fetch(CONFIG.apiBase.replace(/\/$/,"")+"/api/booking",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ignav_id:id})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"예약처를 찾지 못했습니다.");return j}));
-    const html=js.map((j,k)=>(j.booking_options||[]).map(o=>'<p class="note" style="margin:14px 0 0"><b>'+esc(x.combo?(k?"오는 편 (편도)":"가는 편 (편도)"):(o.legs||[]).map(l=>l==="outbound"?"가는 편":l==="inbound"?"오는 편":l).join(" + ")||"여정")+"</b></p>"+(o.links||[]).map(l=>{const u=String(l.url||"");const href=/^https?:\/\//.test(u)?u:"https://"+u;return '<div class="prov"><div><b>'+esc(l.provider_name)+"</b><small>"+esc(l.provider_type==="airline"?"항공사 직판":"여행사")+(l.fare_name?" · "+esc(l.fare_name):"")+(l.specificity==="search_results"?" · 예약처에서 편 다시 선택":"")+'</small></div><a class="btn pri sm" href="'+esc(href)+'" target="_blank" rel="noopener nofollow">'+esc(l.price&&l.price.amount?won(l.price.amount,l.price.currency):"열기")+" ↗</a></div>"}).join("")).join("")).join("");
-    openSheet("예약처",(html||'<p class="note">이 편은 지금 연결 가능한 예약처가 없습니다.</p>')+'<p class="note" style="margin-top:14px">왕복이 두 구간으로 나뉘어 있으면 구간마다 따로 예약해야 합니다. 결제 전 예약처 화면의 금액이 최종입니다.</p>');
-  }catch(z){openSheet("예약처",'<p class="note">'+esc(z.message)+'</p><div class="prov"><div><b>'+esc(CONFIG.agency)+'</b><small>여행사가 대신 확인해 드립니다</small></div><button class="btn sm" type="button" data-go-ask="'+esc(x.id)+'">상담 신청</button></div>')}
+  const b=e.target.closest("button[data-ask]");if(!b)return;
+  const x=find(b.dataset.ask);if(!x)return;
+  {$("#cMemo").value=summary(x)+"\n"+paxText(LAST)+"\n검색 금액 "+won(x.price,x.cur);$("#consult").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("#cName").focus(),400);return}
 });
 $("#shBody").addEventListener("click",e=>{const b=e.target.closest("[data-go-ask]");if(!b)return;closeSheet();const x=find(b.dataset.goAsk);if(x){$("#cMemo").value=summary(x)+"\n"+paxText(LAST)+"\n검색 금액 "+won(x.price,x.cur)}$("#consult").scrollIntoView({behavior:"smooth"})});
 $$("[data-open-consult]").forEach(a=>a.addEventListener("click",()=>setTimeout(()=>$("#cName").focus(),400)));
